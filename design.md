@@ -402,6 +402,50 @@
   - 新增 `sectionRegistry.studios`（no=12，fields=studios[]/apply）+ 薄 wrapper
     `StudiosPage.jsx` + App.jsx `/studios` 路由，复用 SectionPage 占位骨架。
 
+- 2026-12-01 · [wb-1] 知识普及首页与「前沿科普」合并：
+  - 需求：在首页显示前沿科普内容、原首页内容不要、删除多余的前沿科普一栏；
+    用户确认「首页」= 知识普及栏目首页 `/popular`，非协会官网根首页 `/`。
+  - `/popular` 由 `PopularPage`（52 篇文章列表）改为直接渲染 `FrontierPage`
+    （六个方向 25 个概念选题）；`PopularPage.jsx/css` 保留磁盘但不挂载、不删文件，
+    原列表内容不再显示。
+  - `/frontier` 退化为历史别名，用 `FrontierRedirect` 保留 `?dir=` query
+    重定向到 `/popular`，旧收藏 / 旧链接不死链。
+  - 左侧栏 `QUICK_LINKS` 删除「前沿科普」项；「首页」入口（`to:'/popular'`, `exact`）
+    成为唯一入口并在本页高亮。
+  - 可达性：全部笔记仍可从 `/archive` 归档页、`/hot` 热门笔记、侧栏 6 分组分类树进入；
+    页尾原「← 返回知识普及」自指链接改为「← 查看全部笔记归档」(`/archive`)。
+  - 面包屑去掉自指的「知识普及 /popular」层级，改为「协会首页 > 知识普及 · 前沿科普」。
+  - 范围仅限知识普及链路与 `/popular` 路由；零 API 改动、纯本地数据、未提交待审核。
+
+- 2026-12-01 · [wb-1] 热门笔记页拆成「笔记」「前沿科普」两栏：
+  - `/hot` 主内容由单列列表改为两栏（`.hot__columns`，<960px 堆叠为单列）；
+    两栏复用同一套 `hot__list` / `hot__item` 样式与栏头。
+  - 两栏共用 `rankPosts()`：读同一份 `oleaf:popular-clicks:v1`、`clicksOf()` 降序
+    （同次数按配置顺序，列表不抖动）、每栏前 10、右下角 `formatClicks() 次`，
+    展示封顶 99+ / 记录封顶 999。
+  - 「计算和之前一样」：`popularClicks.js`、`useReadCount.js`、`ArticlePage` 全部未改，
+    有效阅读（详情页可见停留 ≥ 该篇 minutes）记 1 次的链路保持原样；
+    未给「方向 / 选题」另起一套计次规则或独立存储 key。
+  - 「前沿科普」栏候选池 = 首页六个方向 21 条选题的 `notes` 展平去重（33 篇，
+    全部命中 `articles.json`）；`seen` 预置 `HOT_POSTS` 标题避免两栏重复
+    （重叠 7 篇，排除后 26 篇，按点击量取前 10）。每行小标签显示所属方向名，
+    栏头「查看首页前沿科普 →」直达 `/popular`。
+  - 校验：Vite 编译端点 200、oxlint 0 error、生产构建通过；未 commit、未 push。
+
+- 2026-12-02 · [wb-1] 「归档」改名「笔记」+ 恢复之前首页的标签分类：
+  - 需求：栏目改名「笔记」、添加「像之前首页的标签分类」、为归档中每一篇文章添加标签。
+  - 路由 `/archive` **保持不变**，改名只动显示层：PageShell 的 title/en/lede/crumbs、
+    页内 heading、分页 `aria-label`、侧栏快捷入口 label、`App.jsx` 路由注释与页尾链接文案，
+    避免旧链接 / 收藏失效。
+  - 恢复之前首页（PopularPage）的标签分类：`ArchivePage` 把 `filters` 传给 `PopularDocNav`，
+    左侧栏重新渲染「常用标签」多选板块（`ALL_TAGS` 27 种，命中任一，状态写 `?tags=`）；
+    新增 `toggleTag()`，切换后 `page` 回 1，与 `sort` / `page` 参数共存、后退可恢复。
+  - 每篇笔记标题下新增 2–3 个可点击标签胶囊（`.archive__row-tags` / `.archive__row-tag`），
+    复用 PopularPage 的 4 色轮换 `--tag-tone` 与选中态，点击即筛选、`aria-pressed` 标注状态。
+    标签取自 `articleTags.js`：52 篇全部有标签（0 篇缺失），标签数据本身未改动。
+  - 原有筛选态 chip 区、排序（最新 / 最早）、分页（每页 10、±2 页码窗口）全部保留。
+  - 校验：Vite 编译端点 200、oxlint 0 error、生产构建通过；未 commit、未 push、零 API 改动。
+
 ## 13.AGENT>
 Agent:
 默认不调用视觉模型检查:compile是例外，允许对可视
