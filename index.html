@@ -2,23 +2,59 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/OLeaf/favicon.svg" />
+    <meta name="theme-color" content="#0b0b12" />
+    <link rel="icon" type="image/webp" href="/OLeaf/logo2.webp" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- LCP：hero 星轨背景（AVIF srcset，浏览器按 DPR/视口选尺寸；不支持 AVIF 则跳过不预载） -->
-    <link
-      rel="preload"
-      as="image"
-      type="image/avif"
-      imagesrcset="/OLeaf/hero/life-768.avif 768w, /OLeaf/hero/life-1536.avif 1536w, /OLeaf/hero/life-2048.avif 2048w"
-      imagesizes="100vw"
-      fetchpriority="high"
-    />
+    <!-- CMS/媒体域名预连接：首页第一屏是新闻轮播，封面图直接来自远端 -->
+    <link rel="preconnect" href="https://cms.bioqif.com" crossorigin />
+    <link rel="dns-prefetch" href="https://cms.bioqif.com" />
+    <link rel="preconnect" href="https://manage.bioqif.com" />
+    <link rel="dns-prefetch" href="https://manage.bioqif.com" />
+    <!-- 主题防闪 + 首屏图预载：必须在任何样式之前落 data-theme，
+         否则浅色用户会看到一帧夜空底色。与 src/lib/theme.js 共用 'shnda-theme' 键。 -->
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('shnda-theme');
+          var dark =
+            stored === 'dark' ||
+            (stored !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          var root = document.documentElement;
+          root.dataset.theme = dark ? 'dark' : 'light';
+          root.classList.toggle('dark', dark);
+          root.style.colorScheme = dark ? 'dark' : 'light';
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', dark ? '#0b0b12' : '#fbfafd');
+          /* React 挂载前铺好底色，避免冷启动先闪一帧白再进加载屏 */;
+          root.style.background = dark ? '#0b0b12' : '#fbfafd';
+
+          /* Slogan 背景已降到第二屏（首屏改为 BANNER 新闻轮播），
+           * 这里降为低优先级预载，不再抢占首屏 LCP 的带宽。
+           * 用 JS 拼路径而不写在 HTML 属性上：dev 模式下 Vite 会对 imagesrcset
+           * 再补一次 base，拼出 /OLeaf/OLeaf/ 双前缀而让预载落空。 */
+          var base = '/OLeaf/';
+          if (dark) {
+            var link = document.createElement('link');
+            link.rel = 'preload';
+            link.as = 'image';
+            link.type = 'image/avif';
+            link.fetchPriority = 'low';
+            link.imageSrcset =
+              base + 'hero/life-768.avif 768w, ' +
+              base + 'hero/life-1536.avif 1536w, ' +
+              base + 'hero/life-2048.avif 2048w';
+            link.imageSizes = '100vw';
+            document.head.appendChild(link);
+          }
+        } catch (e) {}
+      })();
+    </script>
     <!-- 行楷 display 子集字体已随打包管线引入（src/assets/fonts），无需预载 -->
-    <title>生物启扉协会 EcoRem · 启迪生命 扉向未来</title>
-    <script type="module" crossorigin src="/OLeaf/assets/index-D9H7lsZr.js"></script>
-    <link rel="stylesheet" crossorigin href="/OLeaf/assets/index-Cq6trU9B.css">
+    <title>生物启扉协会 EcoRem · 修护生态 共生未来</title>
+    <script type="module" crossorigin src="/OLeaf/assets/index-BVwtN_zm.js"></script>
+    <link rel="stylesheet" crossorigin href="/OLeaf/assets/index-DbdhebMW.css">
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"></div>
   </body>
 </html>
