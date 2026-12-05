@@ -32,4 +32,5 @@ pnpm lint       # oxlint
 ## 贡献者
 
 - [@yu-mao-code](https://github.com/yu-mao-code)
-
+- [@wanfeng785](https://github.com/wanfeng785)
+- [@leo4146](https://github.com/leo4146)
